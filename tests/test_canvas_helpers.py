@@ -1,6 +1,6 @@
 import unittest
 
-from iiif_prezi3 import AnnotationBody, AnnotationPage, Canvas
+from iiif_prezi3 import AnnotationBody, AnnotationPage, Canvas, GeoJSONFeature
 
 
 class CanvasHelpersTests(unittest.TestCase):
@@ -28,3 +28,13 @@ class CanvasHelpersTests(unittest.TestCase):
         self.assertEqual(self.canvas.thumbnail[0].id, 'http://iiif.example.org/prezi/Image/0')
         self.assertEqual(self.canvas.thumbnail[0].type, 'Image')
         self.assertEqual(self.canvas.thumbnail[0].height, 200)
+
+    def test_add_navplace_feature(self):
+        feature = self.canvas.add_navplace_feature(
+            id="https://example.org/feature/1",
+            geometry={"type": "Point", "coordinates": [10.0, 20.0]},
+        )
+        self.assertTrue(isinstance(feature, GeoJSONFeature), '`add_navplace_feature` should return a GeoJSONFeature')
+        self.assertEqual(feature.id, "https://example.org/feature/1")
+        self.assertEqual(len(self.canvas.navPlace.features), 1)
+        self.assertEqual(self.canvas.navPlace.features[0], feature)
